@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<title>GlobalSound — les musiques du monde, pays par pays</title>
+<meta name="description" content="Globe collaboratif des musiques du monde : cliquez un pays, écoutez, ajoutez vos morceaux." />
+<meta property="og:title" content="GlobalSound" />
+<meta property="og:description" content="Globe collaboratif des musiques du monde." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="disc"></span><h1>GlobalSound</h1><span class="tag" data-i18n="tagline">musiques du monde · collaboratif</span></div>
+  <div class="top-actions">
+    <input id="search" list="countryList" data-i18n-ph="search" placeholder="Chercher un pays…" />
+    <datalist id="countryList"></datalist>
+    <select id="globeMode" aria-label="Globe"><option value="states" data-i18n="globeStates">Globe : États</option><option value="peoples" data-i18n="globePeoples">Globe : peuples minoritaires (GeoEPR)</option></select>
+    <label class="toggle"><input type="checkbox" id="subdiv" /> <span data-i18n="subdivs">Subdivisions</span></label>
+    <button id="randomCountry" class="ghost" data-i18n="randomCountry">Pays au hasard</button>
+    <button id="addAnywhere" class="primary" data-i18n="addAnywhere">+ Ajouter un morceau</button>
+    <div class="lang" role="group" aria-label="Langue / Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></div>
+  </div>
+</header>
+
+<main>
+  <div id="globeWrap"><svg id="globe"></svg><div id="tip"></div>
+    <div class="legend"><span><i class="l0"></i><span data-i18n="none">aucun morceau</span></span><span><i class="l1"></i>1–4</span><span><i class="l2"></i>5+</span></div>
+    <div id="stats"></div>
+  </div>
+
+  <aside id="panel" class="closed">
+    <button id="closePanel" class="x" aria-label="×">×</button>
+    <p class="kicker" id="pKicker">Pays</p>
+    <h2 id="pTitle">—</h2>
+    <div class="tabs"><button data-tab="listen" class="on" data-i18n="listen">Écouter</button><button data-tab="add" data-i18n="addTab">Ajouter un morceau</button></div>
+
+    <section id="tab-listen">
+      <div class="filters">
+        <label><span data-i18n="from">De</span> <input type="number" id="fFrom" placeholder="1900" /></label>
+        <label><span data-i18n="to">à</span> <input type="number" id="fTo" placeholder="2026" /></label>
+        <label><span data-i18n="genre">Genre</span> <select id="fGenre"><option value="">tous</option></select></label>
+        <label><span data-i18n="order">Ordre</span> <select id="fOrder"><option value="desc" data-i18n="desc">récent → ancien</option><option value="asc" data-i18n="asc">ancien → récent</option></select></label>
+      </div>
+      <div class="row"><button id="playRandom" class="primary" data-i18n="playRandom">▶ Morceau au hasard</button><button id="playAll" class="ghost" data-i18n="playAll">Tout lire</button></div>
+      <ol id="trackList"></ol>
+      <p id="empty" class="muted" data-i18n="empty">Aucun morceau ici pour l’instant.</p>
+    </section>
+
+    <section id="tab-add" hidden>
+      <form id="addForm">
+        <label class="full"><span data-i18n="srcLabel">Lien du morceau</span>
+          <input name="source_url" id="srcUrl" placeholder="https://ytify.pp.ua/s/…" /></label>
+        <label class="full"><span data-i18n="fileLabel">… ou un fichier audio</span>
+          <input name="audio_file" id="audioFile" type="file" accept="audio/mpeg,audio/mp4,audio/ogg,audio/flac,audio/wav,audio/x-m4a" /></label>
+        <label class="full small" id="rightsRow" hidden><input type="checkbox" id="rights" /> <span data-i18n="rights"></span></label>
+        <label class="full"><span data-i18n="mbLabel">Lien MusicBrainz</span>
+          <input name="musicbrainz_url" id="mbUrl" placeholder="https://musicbrainz.org/recording/…" /></label>
+        <div id="metaStatus" class="muted small"></div>
+        <label class="full"><span data-i18n="countryField">Pays du morceau</span> <b>*</b>
+          <select id="countrySel" required></select></label>
+        <label><span data-i18n="title">Titre</span> <input name="title" id="title" required maxlength="300" /></label>
+        <label><span data-i18n="artist">Artiste / groupe</span> <input name="artist" id="artist" required maxlength="300" /></label>
+        <label><span data-i18n="year">Année</span> <b>*</b> <input name="year" id="year" type="number" min="1000" max="2100" required /></label>
+        <label><span data-i18n="language">Langue</span> <input name="language" id="language" data-i18n-ph="langPh" /></label>
+        <label class="full"><span data-i18n="genres">Genres</span> <b>*</b>
+          <input name="genres" id="genres" required placeholder="mbalax, afropop" /></label>
+        <label class="full" id="subdivRow"><span data-i18n="subdivField">Subdivision (facultatif)</span>
+          <select name="subdivision" id="subdivSel"><option value="">—</option></select></label>
+        <label class="full"><span data-i18n="nick">Votre pseudo (facultatif)</span> <input name="added_by" maxlength="60" /></label>
+        <div id="preview"></div>
+        <button class="primary full" type="submit" data-i18n="publish">Publier sur la carte</button>
+        <p id="formMsg" class="small"></p>
+      </form>
+    </section>
+  </aside>
+</main>
+
+<footer id="player" hidden>
+  <div id="embed"></div><audio id="audio" preload="none" playsinline></audio>
+  <div class="now"><p class="kicker" id="nowWhere"></p><p id="nowTitle"></p><p class="muted small" id="nowMeta"></p><a id="downloadAudio" class="download" href="#" hidden data-i18n="download">Télécharger le fichier ↓</a></div>
+  <div class="ctrl"><button id="prev" class="ghost">⏮</button><button id="toggle" class="ghost">⏯</button><button id="next" class="ghost">⏭</button><button id="hidePlayer" class="ghost">×</button></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
