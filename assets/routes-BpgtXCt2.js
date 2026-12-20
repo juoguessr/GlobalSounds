@@ -1,0 +1,1 @@
+import{j as e}from"./index-Gk98iN7k.js";var t=e(),n=()=>(0,t.jsx)(`p`,{className:`p-6`,children:`Page introuvable.`});export{n as notFoundComponent};
